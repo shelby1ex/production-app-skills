@@ -1,0 +1,29 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate skills repository
+        run: python scripts/validate_skills.py
+      - name: Compile Python scripts
+        run: python -m py_compile scripts/validate_skills.py skills/full-codebase-audit/scripts/audit_inventory.py
+      - name: Smoke-test audit inventory script
+        run: |
+          python skills/full-codebase-audit/scripts/audit_inventory.py . --json > /dev/null
+          python skills/full-codebase-audit/scripts/audit_inventory.py . --out /tmp/audit-inventory.md
+          head -n 20 /tmp/audit-inventory.md
+      - name: Bash syntax check backup script
+        run: bash -n skills/backups/assets/backup-postgres.sh

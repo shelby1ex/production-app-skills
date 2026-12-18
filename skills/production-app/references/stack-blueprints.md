@@ -79,3 +79,15 @@ Pitfalls: unbounded goroutine fan-out per request; missing context timeouts; cac
 | Backups | Litestream (continuous replication to S3-compatible storage) and/or `sqlite3 .backup`/`VACUUM INTO` on schedule; restore to a fresh database and verify integrity (`PRAGMA integrity_check`) |
 
 Pitfalls: single writer (write serialization), raw file copies of a live DB with WAL, ephemeral filesystems, no multi-instance sharing without replication.
+
+## Connectors (optional — only when the app uses them)
+
+Full rules, security wrapper, and per-connector references live in the `app-connectors` skill.
+
+| Connector | Typical stack fit | Default wiring |
+|---|---|---|
+| Firecrawl | Research/RAG ingestion in Node or Python APIs | Server-side client module; scrape/search sync, crawl/extract async with polling or webhook; `maxAge` caching; per-user caps |
+| Exa | Agents, semantic search, content retrieval | Server-side client; capped `numResults`; `maxAgeHours` caching; cite sources; never expose key |
+| PostHog | Web/mobile product analytics, flags, experiments, replay, errors | Public project token in `instrumentation-client.ts`; `posthog-node` on server; reverse proxy + CSP; `identify`/`reset` lifecycle; replay masking; local flag evaluation with server-only `secretKey` and safe defaults |
+| Playwright | E2E tests for any web app | Auth setup project + `storageState`; web-first locators; CI artifacts (trace/report); `forbidOnly`; never target production accounts |
+| Composio | Agents needing user-scoped OAuth apps and tools | Sessions per internal user ID; toolkit allowlist + approval for writes; signed webhook verification with idempotency; audit log |
